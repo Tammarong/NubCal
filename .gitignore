@@ -1,0 +1,5 @@
+/services/api/target/
+/.env
+/apps/mobile/android/key.properties
+/work/
+/outputs/

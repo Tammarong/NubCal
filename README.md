@@ -1,0 +1,44 @@
+# NubCal
+
+A personal Android app for logging meals, tracking steps and asking for workout or nutrition ideas. NubCal stores profile settings, confirmed meals and step snapshots in SQLite on the phone. It uses no sign-in or cloud database.
+
+## Run the Android preview
+
+Use Flutter 3.47 with the Android SDK and a connected Android device or emulator. Android 8 and later can open the app. Walking uses the built-in Health Connect service on Android 14 and later.
+
+```sh
+cd apps/mobile
+flutter pub get
+flutter run --dart-define=NUBCAL_FIXTURE_AI=true
+```
+
+Open **Scan meal** and choose **Try sample meal** for a fixture you can edit and save. Choose **Workout** or **Nutrition** in AI Coach to try a sample reply. Add `--dart-define=NUBCAL_FIXTURE_STEPS=true` for sample steps. Sample step data stays separate from personal records.
+
+Manual meals work offline. Choose an entry in the included starter catalog or enter calories per 100 g from a recipe or label. Catalog values are approximate. Photo analysis proposes food names and portions, then the app calculates calories after review. When an estimate does not match the starter catalog, enter its calorie density manually.
+
+## Use Gemini 3.5 Flash-Lite
+
+Run the Rust API on the development computer. By default it runs in fixture mode on `127.0.0.1:8787`. For live testing, use a Google AI Studio **Free Tier** project and set `GEMINI_API_KEY` in the server's environment. Set `NUBCAL_AI_MODE=gemini` to enable requests. The default `GEMINI_MODEL` is `gemini-3.5-flash-lite`.
+
+```sh
+cargo run --manifest-path services/api/Cargo.toml
+adb reverse tcp:8787 tcp:8787
+cd apps/mobile
+flutter run --dart-define=NUBCAL_API_ORIGIN=http://127.0.0.1:8787
+```
+
+The HTTP bridge is restricted to loopback in debug builds. Use food-only photos and fictional information in Coach prompts during Free Tier testing. The app strips image EXIF before sending the photo. If the API returns a quota error, switch to manual entry or retry the preserved Coach draft later. The server never logs photo or prompt contents.
+
+## Build and checks
+
+```sh
+cd apps/mobile
+dart format --output=none --set-exit-if-changed lib test
+flutter analyze
+flutter test
+flutter build apk --debug --dart-define=NUBCAL_FIXTURE_AI=true
+```
+
+Run `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings`, and `cargo test` in `services/api`. For a personal release, create your own Android signing key and configure a private `apps/mobile/android/key.properties` with `storeFile`, `keyAlias`, `keyPassword` and `storePassword`. Reuse the same key for updates. The standalone Android release supports local logging and Walking. The AI development bridge requires a debug build and USB forwarding.
+
+The SQLite repository uses sqflite. Steps use Android's native Health Connect API, with the repository and device adapter isolated from the Flutter screens so they can be replaced independently.
