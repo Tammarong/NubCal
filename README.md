@@ -41,4 +41,33 @@ flutter build apk --debug --dart-define=NUBCAL_FIXTURE_AI=true
 
 Run `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings`, and `cargo test` in `services/api`. For a personal release, create your own Android signing key and configure a private `apps/mobile/android/key.properties` with `storeFile`, `keyAlias`, `keyPassword` and `storePassword`. Reuse the same key for updates. The standalone Android release supports local logging and Walking. The AI development bridge requires a debug build and USB forwarding.
 
-The SQLite repository uses sqflite. Steps use Android's native Health Connect API, with the repository and device adapter isolated from the Flutter screens so they can be replaced independently.
+## Levels, quests and medals
+
+Home shows a 3D plant that grows as you level up. Tap its card to open **Your progress**, with today's quests, your streak and your medals.
+
+| Activity | XP |
+| --- | --- |
+| Log a meal | 10 each, up to 3 a day |
+| Log 3 different foods in a day | 15 |
+| Walk | 1 per 200 steps, up to 50 a day |
+
+Points come only from logging, variety and walking. Calories never affect them, so eating less earns nothing. Everything is calculated from the local log, so there is no extra table and past records count. The rules are in `lib/domain/use_cases/game_rules.dart`.
+
+The 3D scenes are drawn by a small mesh renderer in `lib/ui/core/scene3d`, with no native plugin or downloaded assets. Drag a scene sideways to turn it, or tap an earned medal to spin it. Scenes stop moving when idle and respect the system setting that removes animations.
+
+## App structure
+
+The app uses MVVM with Riverpod. Dependencies point inward to `domain`, and `test/architecture_test.dart` checks this.
+
+```text
+apps/mobile/lib
+  app/      app widget, routes and tab shell
+  di/       connects each contract to its implementation
+  domain/   models, repository and service contracts, use cases (plain Dart)
+  data/     SQLite, Health Connect, photo picker, Gemini proxy and fixtures
+  ui/
+    core/       theme, shared widgets, shared state and the 3D renderer
+    <feature>/  view_models/ hold state and actions, views/ hold widgets
+```
+
+A view watches its ViewModel and calls methods on it. A ViewModel uses repositories, services and use cases, and never imports widgets. To replace a data source, implement its contract and change one provider in `di/dependencies.dart`.
