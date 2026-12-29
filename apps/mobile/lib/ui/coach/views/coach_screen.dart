@@ -50,7 +50,7 @@ class _CoachScreenState extends ConsumerState<CoachScreen> {
       isScrollControlled: true,
       showDragHandle: false,
       constraints: const BoxConstraints(maxWidth: 600),
-      backgroundColor: wellnessIndigo,
+      backgroundColor: skyTop,
       clipBehavior: Clip.antiAlias,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(30)),
@@ -138,7 +138,7 @@ class _CoachScreenState extends ConsumerState<CoachScreen> {
                         subtitle,
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(color: heroSecondary),
+                        style: const TextStyle(color: skyText),
                       ),
                     ],
                   ),
@@ -179,7 +179,7 @@ class _CoachScreenState extends ConsumerState<CoachScreen> {
                       state.error ?? 'Your last message is ready to resend.',
                       style: TextStyle(
                         color: state.error == null
-                            ? plum
+                            ? slate
                             : Theme.of(context).colorScheme.error,
                       ),
                     ),
@@ -187,10 +187,15 @@ class _CoachScreenState extends ConsumerState<CoachScreen> {
                 DecoratedBox(
                   decoration: const BoxDecoration(
                     color: Colors.white,
-                    border: Border(top: BorderSide(color: line)),
+                    border: Border(top: BorderSide(color: hairline)),
                   ),
                   child: Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 10, 16, 12),
+                    padding: EdgeInsets.fromLTRB(
+                      16,
+                      10,
+                      16,
+                      12 + MediaQuery.paddingOf(context).bottom,
+                    ),
                     child: Row(
                       crossAxisAlignment: CrossAxisAlignment.end,
                       children: [
@@ -202,6 +207,7 @@ class _CoachScreenState extends ConsumerState<CoachScreen> {
                             maxLines: 3,
                             maxLength: ref.watch(coachMessageLimitProvider),
                             decoration: const InputDecoration(
+                              fillColor: fog,
                               hintText: 'Ask the Coach',
                               counterText: '',
                             ),
@@ -209,6 +215,10 @@ class _CoachScreenState extends ConsumerState<CoachScreen> {
                         ),
                         const SizedBox(width: 8),
                         IconButton.filled(
+                          style: IconButton.styleFrom(
+                            backgroundColor: ink,
+                            minimumSize: const Size.square(52),
+                          ),
                           onPressed: canSend ? _send : null,
                           tooltip: 'Send message',
                           icon: const Icon(Icons.arrow_upward_rounded),
@@ -241,7 +251,7 @@ class _CoachScreenState extends ConsumerState<CoachScreen> {
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  const TraitIcon(Icons.auto_awesome_rounded),
+                  const TraitIcon(Icons.auto_awesome_rounded, background: fog),
                   const SizedBox(height: 14),
                   Text(
                     'What would you like help with?',
@@ -252,7 +262,7 @@ class _CoachScreenState extends ConsumerState<CoachScreen> {
                   const Text(
                     'Plan a meal or find a workout that fits your day.',
                     textAlign: TextAlign.center,
-                    style: TextStyle(color: plum),
+                    style: TextStyle(color: slate),
                   ),
                   const SizedBox(height: 18),
                   Wrap(
@@ -296,7 +306,7 @@ class _CoachScreenState extends ConsumerState<CoachScreen> {
         if (sending != null && index == 0) {
           return const Padding(
             padding: EdgeInsets.all(12),
-            child: Text('Thinking…', style: TextStyle(color: plum)),
+            child: Text('Thinking…', style: TextStyle(color: slate)),
           );
         }
         if (sending != null && index == 1) {
@@ -330,11 +340,10 @@ class _Bubble extends StatelessWidget {
         left: fromUser ? 36 : 0,
         right: fromUser ? 0 : 28,
       ),
-      padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 14),
+      padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 18),
       decoration: BoxDecoration(
-        color: fromUser ? softLilac : Colors.white,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: line),
+        color: fromUser ? aqua : fog,
+        borderRadius: BorderRadius.circular(24),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -345,10 +354,10 @@ class _Bubble extends StatelessWidget {
               padding: EdgeInsets.only(bottom: 4),
               child: Text(
                 'Coach',
-                style: TextStyle(color: lilac, fontWeight: FontWeight.w700),
+                style: TextStyle(color: accent, fontWeight: FontWeight.w700),
               ),
             ),
-          SelectableText(text),
+          SelectableText(text, style: serifText.copyWith(fontSize: 16)),
         ],
       ),
     ),

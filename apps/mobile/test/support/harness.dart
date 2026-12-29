@@ -61,6 +61,25 @@ Future<void> startApp(
   await tester.pumpAndSettle();
 }
 
+/// Opens a tab by its icon in the bottom bar.
+Future<void> openTab(WidgetTester tester, String label) async {
+  await tester.tap(find.byTooltip(label));
+  await tester.pumpAndSettle();
+}
+
+/// Opens the editor from the add button, ready for a photo.
+Future<void> addByPhoto(WidgetTester tester) async {
+  await openTab(tester, 'Add meal');
+  await tester.tap(find.text('Add Food via Photo'));
+  await tester.pumpAndSettle();
+}
+
+/// Swipes the Home globe to its next page.
+Future<void> nextGlobePage(WidgetTester tester) async {
+  await tester.fling(find.byType(PageView), const Offset(-200, 0), 1000);
+  await tester.pumpAndSettle();
+}
+
 class MemoryRepository
     implements
         ProfileRepository,
@@ -81,6 +100,10 @@ class MemoryRepository
   @override
   Future<List<Meal>> mealsFor(DateTime day) async =>
       meals.values.where((meal) => dayKey(day) == dayKey(meal.day)).toList();
+
+  @override
+  Future<List<Meal>> recentMeals({int limit = 30}) async =>
+      meals.values.toList().reversed.take(limit).toList();
 
   @override
   Future<void> saveMeal(Meal meal) async =>

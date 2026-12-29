@@ -12,6 +12,7 @@ class HomeState {
     required this.today,
     required this.selectedDay,
     required this.meals,
+    required this.loggedDays,
     required this.steps,
     required this.stepTarget,
     required this.calorieTarget,
@@ -22,6 +23,9 @@ class HomeState {
   final DateTime today;
   final DateTime selectedDay;
   final AsyncValue<List<Meal>> meals;
+
+  /// Days with at least one meal, by `dayKey`.
+  final Set<String> loggedDays;
   final StepCount? steps;
   final int stepTarget;
   final int? calorieTarget;
@@ -56,6 +60,7 @@ class HomeViewModel extends Notifier<HomeState> {
       today: today,
       selectedDay: day,
       meals: ref.watch(mealsProvider(day)),
+      loggedDays: {...?ref.watch(mealHistoryProvider).value?.keys},
       steps: ref.watch(stepWeekProvider).value?[dayKey(day)],
       stepTarget: profile?.stepTarget ?? 0,
       calorieTarget: profile?.calorieTarget,

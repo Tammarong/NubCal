@@ -18,7 +18,7 @@ void main() {
       MockClient((_) async => http.Response('{}', 429)),
     );
     await startApp(tester, repository, quota);
-    await tester.tap(find.text('AI Coach'));
+    await tester.tap(find.byTooltip('AI Coach'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Nutrition'));
     await tester.tap(find.byTooltip('Send message'));
@@ -31,7 +31,7 @@ void main() {
     await tester.pumpWidget(const SizedBox());
     await tester.pumpAndSettle();
     await startApp(tester, repository, quota);
-    await tester.tap(find.text('AI Coach'));
+    await tester.tap(find.byTooltip('AI Coach'));
     await tester.pumpAndSettle();
     expect(find.text('Your last message is ready to resend.'), findsOneWidget);
     expect(
@@ -57,7 +57,7 @@ void main() {
       }),
     );
     Future<void> openCoach() async {
-      await tester.tap(find.text('AI Coach'));
+      await tester.tap(find.byTooltip('AI Coach'));
       await tester.pumpAndSettle();
     }
 
@@ -153,7 +153,8 @@ void main() {
     await startApp(tester, repository, ai);
 
     Future<void> send() async {
-      await tester.tap(find.text('AI Coach'));
+      await openTab(tester, 'Home');
+      await tester.tap(find.byTooltip('AI Coach'));
       await tester.pumpAndSettle();
       await tester.enterText(find.byType(TextField), 'Suggest a meal');
       await tester.tap(find.byTooltip('Send message'));
@@ -161,7 +162,7 @@ void main() {
     }
 
     Future<void> toggleSharing() async {
-      await tester.tap(find.text('Profile'));
+      await tester.tap(find.byTooltip('Profile'));
       await tester.pumpAndSettle();
       final sharing = find.byType(SwitchListTile);
       await tester.ensureVisible(sharing);

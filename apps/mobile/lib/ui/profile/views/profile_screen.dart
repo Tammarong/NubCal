@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../domain/models/profile.dart';
 import '../../../domain/use_cases/maintenance_energy.dart';
 import '../../core/format.dart';
+import '../../core/theme/theme.dart';
 import '../../core/widgets/wellness.dart';
 import '../view_models/profile_view_model.dart';
 
@@ -61,15 +62,45 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     String value,
     List<String> options,
     bool enabled,
-    void Function(String) onChanged,
-  ) {
+    void Function(String) onChanged, {
+    Map<String, String> explanations = const {},
+  }) {
     return DropdownButtonFormField<String>(
       initialValue: value,
-      decoration: InputDecoration(labelText: label),
+      decoration: InputDecoration(
+        labelText: label,
+        helperText: explanations[value],
+        helperMaxLines: 6,
+      ),
       isExpanded: true,
-      items: options
-          .map((option) => DropdownMenuItem(value: option, child: Text(option)))
-          .toList(),
+      // Lets explained options grow to fit their text.
+      itemHeight: explanations.isEmpty ? kMinInteractiveDimension : null,
+      selectedItemBuilder: (_) => [for (final option in options) Text(option)],
+      items: [
+        for (final option in options)
+          DropdownMenuItem(
+            value: option,
+            child: switch (explanations[option]) {
+              null => Text(option),
+              final explanation => Padding(
+                padding: const EdgeInsets.symmetric(vertical: 8),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(option),
+                    Text(
+                      explanation,
+                      style: Theme.of(
+                        context,
+                      ).textTheme.bodySmall?.copyWith(color: slate),
+                    ),
+                  ],
+                ),
+              ),
+            },
+          ),
+      ],
       onChanged: enabled
           ? (option) {
               if (option != null) onChanged(option);
@@ -106,7 +137,6 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
       child: WellnessScrollPage(
         heading: WellnessHeading(
           starting ? 'Make it yours' : 'Profile',
-          icon: starting ? Icons.spa_rounded : Icons.person_outline_rounded,
           caption: starting
               ? 'Set a few goals before you start tracking.'
               : 'Manage your goals and preferences',
@@ -133,13 +163,14 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                 _dropdown(
                   'Activity level',
                   state.activity,
-                  profileActivityLevels,
+                  profileActivityLevels.keys.toList(),
                   enabled,
                   (activity) => _viewModel.edit(
                     (form) => form.copyWith(activity: activity),
                   ),
+                  explanations: profileActivityLevels,
                 ),
-                const SizedBox(height: 12),
+                const SizedBox(height: 20),
                 _number(
                   _stepTarget,
                   'Daily step target',

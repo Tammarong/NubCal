@@ -5,7 +5,7 @@ version: 0.1.0+1
 
 environment:
   sdk: ^3.10.0
-  flutter: ">=3.38.0"
+  flutter: ">=3.47.0"
 
 dependencies:
   flutter:
@@ -25,3 +25,15 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+  assets:
+    - assets/fonts/OFL-RethinkSans.txt
+    - assets/fonts/OFL-PTSerif.txt
+  fonts:
+    - family: RethinkSans
+      fonts:
+        - asset: assets/fonts/RethinkSans.ttf
+    - family: PTSerif
+      fonts:
+        - asset: assets/fonts/PTSerif-Regular.ttf
+        - asset: assets/fonts/PTSerif-Italic.ttf
+          style: italic

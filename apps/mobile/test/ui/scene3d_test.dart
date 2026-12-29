@@ -40,7 +40,6 @@ void main() {
   test('every model has valid geometry', () {
     final meshes = [
       for (final stage in PlantStage.values) plantIsland(stage, litLamps: 3),
-      for (final fraction in [0.0, .001, .5, 1.0]) progressRing(fraction),
       medal(earned: true),
       medal(earned: false),
       chartBar(height: 0, width: 20, color: Colors.blue),

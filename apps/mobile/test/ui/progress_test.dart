@@ -42,12 +42,14 @@ void main() {
       repository.meals[meal.id] = meal;
     }
     await startApp(tester, repository, const FixtureAi(), steps: _Steps(8000));
+    await nextGlobePage(tester);
+    await nextGlobePage(tester);
     expect(find.text('Level 1 · Seedling'), findsOneWidget);
     expect(find.text('3-day streak'), findsOneWidget);
-    // The card is its own button and must not absorb the text around it.
+    // The globe is its own button and must not absorb the text around it.
     expect(
       tester.getSemantics(find.text('3-day streak')).label,
-      isNot(contains('Today’s meals')),
+      isNot(contains('Today')),
     );
     await tester.tap(find.text('3-day streak'));
     await tester.pumpAndSettle();
@@ -70,6 +72,8 @@ void main() {
       const FixtureAi(),
       size: const Size(320, 780),
     );
+    await nextGlobePage(tester);
+    await nextGlobePage(tester);
     final card = find.textContaining('Level 2');
     await tester.ensureVisible(card);
     await tester.pumpAndSettle();
@@ -98,9 +102,10 @@ void main() {
       repository.meals[meal.id] = meal;
     }
     await startApp(tester, repository, const FixtureAi(), steps: _Steps(0));
+    await nextGlobePage(tester);
+    await nextGlobePage(tester);
     expect(find.text('Level 1 · Seedling'), findsOneWidget);
-    await tester.tap(find.text('Scan meal'));
-    await tester.pumpAndSettle();
+    await addByPhoto(tester);
     await tester.tap(find.text('Try sample meal'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Save meal'));

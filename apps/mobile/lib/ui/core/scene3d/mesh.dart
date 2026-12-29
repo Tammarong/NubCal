@@ -179,62 +179,6 @@ class MeshBuilder {
     }
   }
 
-  /// A tube bent around the z axis, clockwise from the top.
-  /// [from] and [to] are fractions of a full turn.
-  void ringArc({
-    required double from,
-    required double to,
-    required double tube,
-    required Color Function(double along) color,
-    double radius = 1,
-    double shine = 0,
-    int segments = 72,
-  }) {
-    if (to <= from) return;
-    surface(
-      columns: math.max(1, ((to - from) * segments).ceil()),
-      rows: 12,
-      shine: shine,
-      color: (u, _) => color(from + (to - from) * u),
-      point: (u, v) {
-        final turn = (from + (to - from) * u) * 2 * math.pi;
-        final outward = Vector3(math.sin(turn), math.cos(turn), 0);
-        final around = v * 2 * math.pi;
-        final normal =
-            outward * math.cos(around) + Vector3(0, 0, math.sin(around));
-        return (position: outward * radius + normal * tube, normal: normal);
-      },
-    );
-  }
-
-  /// Rounds off one end of a [ringArc]. [direction] is 1 for the leading end
-  /// and -1 for the starting end.
-  void ringCap({
-    required double at,
-    required double direction,
-    required double tube,
-    required Color color,
-    double radius = 1,
-    double shine = 0,
-  }) {
-    final turn = at * 2 * math.pi;
-    final outward = Vector3(math.sin(turn), math.cos(turn), 0);
-    final onward = Vector3(math.cos(turn), -math.sin(turn), 0) * direction;
-    surface(
-      columns: 12,
-      rows: 5,
-      shine: shine,
-      color: (_, _) => color,
-      point: (u, v) {
-        final around = u * 2 * math.pi, forward = v * math.pi / 2;
-        final side =
-            outward * math.cos(around) + Vector3(0, 0, math.sin(around));
-        final normal = side * math.cos(forward) + onward * math.sin(forward);
-        return (position: outward * radius + normal * tube, normal: normal);
-      },
-    );
-  }
-
   void box({
     required Vector3 center,
     required Vector3 size,

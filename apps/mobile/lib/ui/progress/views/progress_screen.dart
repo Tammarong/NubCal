@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../domain/models/game.dart';
 import '../../core/format.dart';
 import '../../core/theme/theme.dart';
+import '../../core/widgets/globe.dart';
 import '../../core/widgets/wellness.dart';
 import '../view_models/progress_view_model.dart';
 import 'medal_view.dart';
@@ -32,7 +33,15 @@ class _ProgressScreenState extends ConsumerState<ProgressScreen> {
     final state = ref.watch(progressViewModelProvider);
     final progress = state.progress.value;
     return Scaffold(
-      appBar: AppBar(title: const Text('Your progress')),
+      appBar: AppBar(
+        title: const Text('Your Progress'),
+        backgroundColor: skyTop,
+        foregroundColor: Colors.white,
+        titleTextStyle: Theme.of(
+          context,
+        ).appBarTheme.titleTextStyle?.copyWith(color: Colors.white),
+        systemOverlayStyle: lightStatusBar,
+      ),
       body: WellnessSafeArea(
         protectBottom: true,
         child: progress != null
@@ -71,7 +80,14 @@ class _ProgressPage extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            SizedBox(height: 270, child: PlantScene(progress: progress)),
+            const SizedBox(height: 8),
+            Align(
+              child: Globe(
+                ratio: progress.levelFraction,
+                child: PlantScene(progress: progress),
+              ),
+            ),
+            const SizedBox(height: 18),
             Text(
               'Level ${progress.level} · ${progress.stage.label}',
               textAlign: TextAlign.center,
@@ -83,7 +99,7 @@ class _ProgressPage extends StatelessWidget {
               const SizedBox(height: 6),
               const Text(
                 'Includes sample steps for this preview',
-                style: TextStyle(color: heroSecondary, fontSize: 12),
+                style: TextStyle(color: skyText, fontSize: 12),
               ),
             ],
           ],
@@ -104,7 +120,7 @@ class _ProgressPage extends StatelessWidget {
         const SizedBox(height: 3),
         Text(
           '${progress.earnedCount} of ${progress.achievements.length} earned',
-          style: const TextStyle(color: plum),
+          style: const TextStyle(color: slate),
         ),
         const SizedBox(height: 10),
         _MedalGrid(achievements: progress.achievements),
@@ -123,11 +139,7 @@ class _StreakCard extends StatelessWidget {
     padding: const EdgeInsets.all(14),
     child: Row(
       children: [
-        const TraitIcon(
-          Icons.local_fire_department_rounded,
-          background: Color(0xFFFFF0DC),
-          foreground: Color(0xFFB4640F),
-        ),
+        const TraitIcon(Icons.local_fire_department_rounded),
         const SizedBox(width: 12),
         Expanded(
           child: Column(
@@ -141,12 +153,12 @@ class _StreakCard extends StatelessWidget {
                 progress.streak > 0 && !progress.loggedToday
                     ? 'Log a meal today to add a day.'
                     : 'Each day with a meal lights a lamp around your plant.',
-                style: const TextStyle(color: plum),
+                style: const TextStyle(color: slate),
               ),
               if (progress.bestStreak > progress.streak)
                 Text(
                   'Longest: ${progress.bestStreak} days',
-                  style: const TextStyle(color: plum),
+                  style: const TextStyle(color: slate),
                 ),
             ],
           ),
@@ -169,8 +181,8 @@ class _QuestCard extends StatelessWidget {
         children: [
           TraitIcon(
             quest.isDone ? Icons.check_rounded : questIcon(quest.kind),
-            background: quest.isDone ? softLeaf : softLilac,
-            foreground: quest.isDone ? leaf : lilac,
+            background: quest.isDone ? ink : Colors.white,
+            foreground: quest.isDone ? Colors.white : accent,
           ),
           const SizedBox(width: 12),
           Expanded(
@@ -185,7 +197,7 @@ class _QuestCard extends StatelessWidget {
                   '${formatNumber(context, quest.current)} of '
                   '${formatNumber(context, quest.goal)} · '
                   '${questRule(quest.kind)}',
-                  style: const TextStyle(color: plum),
+                  style: const TextStyle(color: slate),
                 ),
                 const SizedBox(height: 7),
                 ExcludeSemantics(
@@ -193,8 +205,10 @@ class _QuestCard extends StatelessWidget {
                     value: quest.fraction,
                     minHeight: 6,
                     borderRadius: BorderRadius.circular(6),
-                    color: quest.isDone ? leaf : lilac,
-                    backgroundColor: quest.isDone ? softLeaf : softLilac,
+                    color: quest.isDone
+                        ? const Color(0xFF0FB880)
+                        : const Color(0xFF4A9FE8),
+                    backgroundColor: hairline,
                   ),
                 ),
               ],
@@ -205,7 +219,7 @@ class _QuestCard extends StatelessWidget {
             '+${quest.xp} XP',
             style: TextStyle(
               fontWeight: FontWeight.w700,
-              color: quest.xp > 0 ? leaf : plum,
+              color: quest.xp > 0 ? leaf : slate,
             ),
           ),
         ],
@@ -266,7 +280,7 @@ class _MedalTile extends StatelessWidget {
             Text(
               kind.description,
               textAlign: TextAlign.center,
-              style: const TextStyle(color: plum, fontSize: 13),
+              style: const TextStyle(color: slate, fontSize: 13),
             ),
             const SizedBox(height: 6),
             Text(
@@ -275,7 +289,7 @@ class _MedalTile extends StatelessWidget {
                   : '${formatNumber(context, achievement.current)} of '
                         '${formatNumber(context, kind.goal)}',
               style: TextStyle(
-                color: achievement.isEarned ? leaf : plum,
+                color: achievement.isEarned ? leaf : slate,
                 fontWeight: FontWeight.w700,
                 fontSize: 13,
               ),

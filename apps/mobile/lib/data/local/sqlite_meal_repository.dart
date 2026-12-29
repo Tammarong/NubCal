@@ -12,15 +12,24 @@ class SqliteMealRepository implements MealRepository {
   final AppDatabase _database;
 
   @override
-  Future<List<Meal>> mealsFor(DateTime day) async {
+  Future<List<Meal>> mealsFor(DateTime day) =>
+      _mealsWhere('m.day = ?', dayKey(day));
+
+  @override
+  Future<List<Meal>> recentMeals({int limit = 30}) => _mealsWhere(
+    'm.id IN (SELECT id FROM meals ORDER BY id DESC LIMIT ?)',
+    limit,
+  );
+
+  Future<List<Meal>> _mealsWhere(String condition, Object argument) async {
     final rows = await (await _database.connection).rawQuery(
       '''
       SELECT m.id, m.day, m.type, p.name, p.grams, p.kcal_per_100g
       FROM meals m JOIN portions p ON p.meal_id = m.id
-      WHERE m.day = ?
+      WHERE $condition
       ORDER BY m.id DESC, p.position
     ''',
-      [dayKey(day)],
+      [argument],
     );
     final groups = <String, List<Map<String, Object?>>>{};
     for (final row in rows) {

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nubcal/data/fixtures/fixture_ai.dart';
 import 'package:nubcal/domain/models/profile.dart';
+import 'package:nubcal/domain/use_cases/maintenance_energy.dart';
 
 import '../support/harness.dart';
 
@@ -11,7 +12,7 @@ void main() {
   ) async {
     final repository = MemoryRepository()..profile = savedProfile;
     await startApp(tester, repository, const FixtureAi());
-    await tester.tap(find.text('Profile'));
+    await tester.tap(find.byTooltip('Profile'));
     await tester.pumpAndSettle();
 
     Future<void> enter(String label, String value) async {
@@ -53,5 +54,57 @@ void main() {
     expect(saved.energySex, EnergySex.male);
     expect(saved.calorieTarget, 2755);
     expect(saved.shareProfileWithCoach, isFalse);
+  });
+
+  test('every activity level has an explanation and an estimate', () {
+    for (final MapEntry(key: level, value: explanation)
+        in profileActivityLevels.entries) {
+      expect(explanation, isNotEmpty);
+      expect(
+        estimateMaintenanceCalories(
+          sex: EnergySex.male,
+          ageYears: 30,
+          heightCm: 175,
+          weightKg: 70,
+          activity: level,
+        ),
+        isNotNull,
+      );
+    }
+  });
+
+  testWidgets('activity levels are explained on a narrow phone with big text', (
+    tester,
+  ) async {
+    tester.platformDispatcher.textScaleFactorTestValue = 1.6;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    final repository = MemoryRepository()..profile = savedProfile;
+    await startApp(
+      tester,
+      repository,
+      const FixtureAi(),
+      size: const Size(320, 780),
+    );
+    await tester.tap(find.byTooltip('Profile'));
+    await tester.pumpAndSettle();
+    final lightly = find.textContaining('60 to 80 minutes of brisk walking');
+    final inactive = find.textContaining('housework and 30 minutes');
+    expect(lightly, findsOneWidget);
+    expect(inactive, findsNothing);
+
+    final field = find.widgetWithText(
+      DropdownButtonFormField<String>,
+      'Activity level',
+    );
+    await tester.ensureVisible(field);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Lightly active'));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    await tester.tap(inactive);
+    await tester.pumpAndSettle();
+    expect(inactive, findsOneWidget);
+    expect(lightly, findsNothing);
+    expect(tester.takeException(), isNull);
   });
 }

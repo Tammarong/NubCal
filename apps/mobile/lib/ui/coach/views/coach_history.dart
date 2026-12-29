@@ -52,7 +52,7 @@ class _CoachHistorySheetState extends State<CoachHistorySheet> {
                         height: 4,
                         width: 32,
                         decoration: BoxDecoration(
-                          color: const Color(0xA6EDE5FF),
+                          color: const Color(0xA6FFFFFF),
                           borderRadius: BorderRadius.circular(2),
                         ),
                       ),
@@ -69,8 +69,8 @@ class _CoachHistorySheetState extends State<CoachHistorySheet> {
                           const SizedBox(width: 8),
                           FilledButton.icon(
                             style: FilledButton.styleFrom(
-                              backgroundColor: heroSecondary,
-                              foregroundColor: wellnessIndigo,
+                              backgroundColor: skyText,
+                              foregroundColor: skyTop,
                               padding: const EdgeInsets.symmetric(
                                 horizontal: 14,
                               ),
@@ -100,7 +100,7 @@ class _CoachHistorySheetState extends State<CoachHistorySheet> {
                             decoration: const InputDecoration(
                               hintText: 'Search conversations',
                               prefixIcon: Icon(Icons.search_rounded),
-                              fillColor: Colors.white,
+                              fillColor: fog,
                             ),
                           ),
                         ),
@@ -114,7 +114,7 @@ class _CoachHistorySheetState extends State<CoachHistorySheet> {
                                         ? 'Your conversations will appear here.'
                                         : 'No conversations match your search.',
                                     textAlign: TextAlign.center,
-                                    style: const TextStyle(color: plum),
+                                    style: const TextStyle(color: slate),
                                   ),
                                 ),
                               )
@@ -134,14 +134,14 @@ class _CoachHistorySheetState extends State<CoachHistorySheet> {
                                   final chat = chats[index];
                                   return Material(
                                     color: widget.selectedId == chat.id
-                                        ? softLilac
-                                        : Colors.white,
-                                    borderRadius: BorderRadius.circular(18),
+                                        ? aqua
+                                        : fog,
+                                    borderRadius: BorderRadius.circular(24),
                                     clipBehavior: Clip.antiAlias,
                                     child: ListTile(
                                       leading: const Icon(
                                         Icons.chat_bubble_outline_rounded,
-                                        color: lilac,
+                                        color: accent,
                                       ),
                                       title: Text(
                                         chat.title,

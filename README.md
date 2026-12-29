@@ -12,7 +12,7 @@ flutter pub get
 flutter run --dart-define=NUBCAL_FIXTURE_AI=true
 ```
 
-Open **Scan meal** and choose **Try sample meal** for a fixture you can edit and save. Choose **Workout** or **Nutrition** in AI Coach to try a sample reply. Add `--dart-define=NUBCAL_FIXTURE_STEPS=true` for sample steps. Sample step data stays separate from personal records.
+Tap **+**, choose **Add Food via Photo**, then **Try sample meal** for a fixture you can edit and save. Open AI Coach from the hexagon on Home and choose **Workout** or **Nutrition** to try a sample reply. Add `--dart-define=NUBCAL_FIXTURE_STEPS=true` for sample steps. Sample step data stays separate from personal records.
 
 Manual meals work offline. Choose an entry in the included starter catalog or enter calories per 100 g from a recipe or label. Catalog values are approximate. Photo analysis proposes food names and portions, then the app calculates calories after review. When an estimate does not match the starter catalog, enter its calorie density manually.
 
@@ -43,7 +43,7 @@ Run `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings`, and `cargo
 
 ## Levels, quests and medals
 
-Home shows a 3D plant that grows as you level up. Tap its card to open **Your progress**, with today's quests, your streak and your medals.
+The globe on Home has three pages: calories, steps and a 3D plant that grows as you level up. Swipe to the plant and tap it to open **Your Progress**, with today's quests, your streak and your medals.
 
 | Activity | XP |
 | --- | --- |
@@ -54,6 +54,10 @@ Home shows a 3D plant that grows as you level up. Tap its card to open **Your pr
 Points come only from logging, variety and walking. Calories never affect them, so eating less earns nothing. Everything is calculated from the local log, so there is no extra table and past records count. The rules are in `lib/domain/use_cases/game_rules.dart`.
 
 The 3D scenes are drawn by a small mesh renderer in `lib/ui/core/scene3d`, with no native plugin or downloaded assets. Drag a scene sideways to turn it, or tap an earned medal to spin it. Scenes stop moving when idle and respect the system setting that removes animations.
+
+## Look and feel
+
+Colors, type and shared shapes live in `lib/ui/core/theme/theme.dart` and `lib/ui/core/widgets`. Labels and numbers use Rethink Sans; choices and sentences use PT Serif. Both fonts are bundled in `apps/mobile/assets/fonts` under the SIL Open Font License, with their license texts.
 
 ## App structure
 

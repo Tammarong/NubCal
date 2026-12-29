@@ -17,7 +17,7 @@ const _petal = Color(0xFFFFA9CF);
 const _pollen = Color(0xFFFFD66B);
 const _fruit = Color(0xFFFF9A5C);
 const _lampOn = Color(0xFFFFE08A);
-const _lampOff = Color(0xFFD6CFE8);
+const _lampOff = Color(0xFFCBDCEA);
 
 const streakLamps = 7;
 
@@ -202,41 +202,6 @@ void _flowers(MeshBuilder builder) {
   }
 }
 
-/// A thick ring that fills clockwise from the top.
-Mesh progressRing(double fraction) {
-  final filled = fraction.clamp(0.0, 1.0);
-  const capGap = .0135;
-  const start = Color(0xFFD9C6FF), end = Color(0xFFA5F0CC);
-  final builder = MeshBuilder()
-    ..ringArc(
-      // Stop where the thin track meets the rounded caps.
-      from: filled > 0 ? filled + capGap : 0,
-      to: filled > 0 ? 1 - capGap : 1,
-      tube: .075,
-      color: (_) => const Color(0xFF7A72C8),
-      shine: .25,
-    )
-    ..ringArc(
-      from: 0,
-      to: filled,
-      tube: .115,
-      color: (along) => Color.lerp(start, end, along)!,
-      shine: .7,
-    );
-  if (filled > 0 && filled < 1) {
-    for (final (at, direction) in [(0.0, -1.0), (filled, 1.0)]) {
-      builder.ringCap(
-        at: at,
-        direction: direction,
-        tube: .115,
-        color: Color.lerp(start, end, at)!,
-        shine: .7,
-      );
-    }
-  }
-  return builder.build();
-}
-
 final _coins = <bool, Mesh>{};
 
 /// A medal that faces the viewer. Locked medals are plain gray.
@@ -291,7 +256,7 @@ Mesh chartBar({
     ..box(
       center: Vector3(0, base / 2, 0),
       size: Vector3(width * 1.3, base, width * 1.3),
-      color: const Color(0xFFE4D9F6),
+      color: const Color(0xFFDDE5EB),
     );
   if (height > 0) {
     builder.box(

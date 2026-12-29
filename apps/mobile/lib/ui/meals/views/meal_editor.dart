@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
@@ -28,12 +29,23 @@ class _MealEditorState extends ConsumerState<MealEditor> {
   @override
   void initState() {
     super.initState();
-    final photo = widget.start.photo;
-    if (photo != null) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) ref.read(_provider.notifier).usePhoto(photo);
-      });
-    }
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) unawaited(_begin());
+    });
+  }
+
+  /// Applies what the user already chose on the way here.
+  Future<void> _begin() async {
+    final start = widget.start;
+    final viewModel = ref.read(_provider.notifier);
+    if (start.type case final type?) viewModel.setType(type);
+    if (start.copyOf case final meal?) return viewModel.copyMeal(meal);
+    if (start.photo case final photo?) return viewModel.usePhoto(photo);
+    return switch (start.method) {
+      MealMethod.camera => viewModel.takePhoto(),
+      MealMethod.gallery => viewModel.chooseFromGallery(),
+      MealMethod.text => null,
+    };
   }
 
   Future<void> _save() async {
@@ -53,10 +65,9 @@ class _MealEditorState extends ConsumerState<MealEditor> {
     final enabled = !state.isWorking;
     return Scaffold(
       appBar: AppBar(
-        title: Text(widget.start.scan ? 'Scan meal' : 'Log a meal'),
-        flexibleSpace: const WellnessHero(child: SizedBox.expand()),
+        title: Text(widget.start.usesPhoto ? 'Scan a Meal' : 'Log a Meal'),
       ),
-      body: WellnessPanel(
+      body: SizedBox.expand(
         child: SafeArea(
           child: ContentRail(
             child: Column(
@@ -68,7 +79,7 @@ class _MealEditorState extends ConsumerState<MealEditor> {
                     child: ListView(
                       padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
                       children: [
-                        if (widget.start.scan) ...[
+                        if (widget.start.usesPhoto) ...[
                           _PhotoCard(
                             photo: state.photo,
                             usesSampleAi: state.usesSampleAi,
@@ -82,6 +93,8 @@ class _MealEditorState extends ConsumerState<MealEditor> {
                         ],
                         if (state.isWorking) const LinearProgressIndicator(),
                         DropdownButtonFormField<String>(
+                          key: ValueKey(state.type),
+                          isExpanded: true,
                           initialValue: state.type,
                           decoration: const InputDecoration(labelText: 'Meal'),
                           items: [
@@ -158,7 +171,7 @@ class _PhotoCard extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.only(bottom: 12),
             child: ClipRRect(
-              borderRadius: BorderRadius.circular(16),
+              borderRadius: BorderRadius.circular(18),
               child: Image.memory(
                 photo!,
                 height: 150,
@@ -174,7 +187,7 @@ class _PhotoCard extends StatelessWidget {
         const SizedBox(height: 8),
         const Text(
           'Review foods and portions before saving.',
-          style: TextStyle(color: plum),
+          style: TextStyle(color: slate),
         ),
         const SizedBox(height: 10),
         Wrap(
@@ -279,7 +292,10 @@ class _FoodCardState extends State<_FoodCard> {
                   padding: EdgeInsets.symmetric(vertical: 12),
                   child: Text(
                     'Choose from catalog',
-                    style: TextStyle(color: lilac, fontWeight: FontWeight.w600),
+                    style: TextStyle(
+                      color: accent,
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
                 ),
               ),
@@ -334,7 +350,7 @@ class _MealReviewBar extends StatelessWidget {
   Widget build(BuildContext context) => DecoratedBox(
     decoration: const BoxDecoration(
       color: Colors.white,
-      border: Border(top: BorderSide(color: line)),
+      border: Border(top: BorderSide(color: hairline)),
     ),
     child: Padding(
       padding: const EdgeInsets.fromLTRB(16, 10, 16, 10),
@@ -357,7 +373,7 @@ class _MealReviewBar extends StatelessWidget {
                   children: [
                     const Text(
                       'Estimated total',
-                      style: TextStyle(color: plum),
+                      style: TextStyle(color: slate),
                     ),
                     Text(
                       total == null
@@ -369,7 +385,16 @@ class _MealReviewBar extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 12),
-              FilledButton(onPressed: onSave, child: const Text('Save meal')),
+              Flexible(
+                child: Align(
+                  alignment: Alignment.centerRight,
+                  heightFactor: 1,
+                  child: FilledButton(
+                    onPressed: onSave,
+                    child: const Text('Save meal', textAlign: TextAlign.center),
+                  ),
+                ),
+              ),
             ],
           ),
         ],

@@ -5,6 +5,7 @@ import '../../../domain/models/calendar.dart';
 import '../../../domain/models/steps.dart';
 import '../../core/format.dart';
 import '../../core/theme/theme.dart';
+import '../../core/widgets/globe.dart';
 import '../../core/widgets/wellness.dart';
 import '../view_models/walking_view_model.dart';
 import 'step_chart.dart';
@@ -34,61 +35,81 @@ class _WalkingScreenState extends ConsumerState<WalkingScreen> {
     final count = state.todaySteps;
     final target = state.target;
     final access = state.access;
-    final textTheme = Theme.of(context).textTheme;
+    final number = Theme.of(
+      context,
+    ).textTheme.headlineLarge?.copyWith(color: Colors.white);
+    const caption = TextStyle(color: skyText, fontSize: 15);
     return WellnessScrollPage(
       heading: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           WellnessHeading(
             'Walking',
-            icon: Icons.directions_walk_rounded,
-            iconColor: const Color(0xFFB8F3D4),
             caption: state.usesSampleSteps
                 ? 'Sample activity for this preview'
-                : null,
+                : 'Your steps today',
           ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(18, 0, 18, 22),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                const Text(
-                  'Steps today',
-                  style: TextStyle(color: heroSecondary),
-                ),
-                Text(
-                  count == null ? '—' : formatNumber(context, count.steps),
-                  style: textTheme.headlineLarge?.copyWith(color: Colors.white),
-                ),
-                Text(
-                  'Daily goal ${formatNumber(context, target)} steps',
-                  style: const TextStyle(color: heroSecondary),
-                ),
-                const SizedBox(height: 12),
-                if (count != null && target > 0)
-                  LinearProgressIndicator(
-                    value: (count.steps / target).clamp(0, 1),
-                    minHeight: 8,
-                    borderRadius: BorderRadius.circular(8),
-                    color: const Color(0xFFB8F3D4),
-                    backgroundColor: heroGlass,
-                    semanticsLabel: '${count.steps} of $target steps',
+          Align(
+            child: Globe(
+              ratio: count == null || target <= 0 ? 0 : count.steps / target,
+              child: Semantics(
+                label: count == null
+                    ? 'No step data for today.'
+                    : '${count.steps} of $target steps',
+                excludeSemantics: true,
+                child: Padding(
+                  padding: const EdgeInsets.all(38),
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Icon(
+                          Icons.directions_walk_rounded,
+                          color: Colors.white,
+                          size: 28,
+                        ),
+                        const SizedBox(height: 6),
+                        Text(
+                          count == null
+                              ? 'No step data\nfor today'
+                              : target > 0 && count.steps >= target
+                              ? 'Daily goal\nreached'
+                              : 'Keep going\ntoday',
+                          textAlign: TextAlign.center,
+                          style: serifText.copyWith(
+                            color: Colors.white,
+                            fontSize: 18,
+                            height: 1.25,
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+                        if (count == null)
+                          Text('—', style: number)
+                        else
+                          CountUp(
+                            value: count.steps,
+                            format: (value) => formatNumber(context, value),
+                            style: number,
+                          ),
+                        const SizedBox(height: 6),
+                        Text(
+                          'of ${formatNumber(context, target)} steps',
+                          style: caption,
+                        ),
+                        if (count?.distanceMeters case final meters?)
+                          Text(
+                            '${(meters / 1000).toStringAsFixed(2)} km recorded',
+                            style: caption,
+                          ),
+                      ],
+                    ),
                   ),
-                if (count == null)
-                  const Text(
-                    'No step data for today.',
-                    style: TextStyle(color: heroSecondary),
-                  ),
-                if (count?.distanceMeters != null) ...[
-                  const SizedBox(height: 10),
-                  Text(
-                    '${(count!.distanceMeters! / 1000).toStringAsFixed(2)} km recorded',
-                    style: const TextStyle(color: heroSecondary),
-                  ),
-                ],
-              ],
+                ),
+              ),
             ),
           ),
+          const SizedBox(height: 28),
         ],
       ),
       children: [
@@ -119,7 +140,7 @@ class _WalkingScreenState extends ConsumerState<WalkingScreen> {
         if (access == WalkingAccess.denied) ...[
           const Text(
             'Allow step access to show your activity.',
-            style: TextStyle(color: plum),
+            style: TextStyle(color: slate),
           ),
           const SizedBox(height: 8),
         ],

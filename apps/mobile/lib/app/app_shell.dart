@@ -10,11 +10,16 @@ import '../domain/models/game.dart';
 import '../domain/use_cases/game_rules.dart';
 import '../ui/core/state/app_data.dart';
 import '../ui/core/widgets/wellness.dart';
+import '../ui/home/view_models/home_view_model.dart';
 import '../ui/meals/meal_start.dart';
-import '../ui/profile/views/profile_screen.dart';
+import '../ui/profile/views/welcome_flow.dart';
 import '../ui/progress/views/celebration.dart';
+import 'tab_bar.dart';
 
-/// Holds the five tabs, first-run setup and app-wide events.
+/// The Coach's place among the shell's branches. It has no tab of its own.
+const coachBranch = 4;
+
+/// Holds the tabs, first-run setup and app-wide events.
 class AppShell extends ConsumerStatefulWidget {
   const AppShell({required this.nav, super.key});
 
@@ -58,16 +63,20 @@ class _AppShellState extends ConsumerState<AppShell> {
       unawaited(
         context.push(
           '/meals/new',
-          extra: MealStart(
-            day: dayOnly(DateTime.now()),
-            scan: true,
-            photo: photo,
-          ),
+          extra: MealStart(day: dayOnly(DateTime.now()), photo: photo),
         ),
       );
     } catch (_) {
       // The normal camera and gallery actions remain available.
     }
+  }
+
+  void _addMeal() {
+    // On Home, add to the day being looked at.
+    final day = widget.nav.currentIndex == 0
+        ? ref.read(homeViewModelProvider).selectedDay
+        : ref.read(todayProvider);
+    unawaited(context.push('/meals/add', extra: MealStart(day: day)));
   }
 
   void _celebrate(AsyncValue<GameProgress> next) {
@@ -98,75 +107,26 @@ class _AppShellState extends ConsumerState<AppShell> {
         ),
       ),
       data: (value) => value == null
-          ? const Scaffold(
-              body: WellnessSafeArea(
-                protectBottom: true,
-                child: ProfileScreen(),
+          ? const Scaffold(body: WelcomeFlow())
+          : PopScope(
+              // The Coach opens from Home, so Back returns there.
+              canPop: widget.nav.currentIndex != coachBranch,
+              onPopInvokedWithResult: (didPop, _) {
+                if (!didPop) widget.nav.goBranch(0);
+              },
+              child: Scaffold(
+                // Pages scroll behind the floating bar.
+                extendBody: true,
+                body: WellnessSafeArea(child: widget.nav),
+                bottomNavigationBar: MediaQuery.viewInsetsOf(context).bottom > 0
+                    ? null
+                    : PillTabBar(
+                        selected: widget.nav.currentIndex,
+                        onSelected: widget.nav.goBranch,
+                        onAdd: _addMeal,
+                      ),
               ),
-            )
-          : Scaffold(
-              body: WellnessSafeArea(child: widget.nav),
-              bottomNavigationBar: MediaQuery.viewInsetsOf(context).bottom > 0
-                  ? null
-                  : _TabBar(nav: widget.nav),
             ),
     );
   }
-}
-
-class _TabBar extends StatelessWidget {
-  const _TabBar({required this.nav});
-
-  final StatefulNavigationShell nav;
-
-  @override
-  Widget build(BuildContext context) => SafeArea(
-    top: false,
-    minimum: const EdgeInsets.fromLTRB(10, 3, 10, 7),
-    child: ContentRail(
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(28),
-          border: Border.all(color: const Color(0xFF494057)),
-          boxShadow: const [
-            BoxShadow(
-              color: Color(0x1435215B),
-              blurRadius: 18,
-              offset: Offset(0, 5),
-            ),
-          ],
-        ),
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(28),
-          child: NavigationBar(
-            selectedIndex: nav.currentIndex,
-            onDestinationSelected: nav.goBranch,
-            destinations: const [
-              NavigationDestination(
-                icon: Icon(Icons.home_outlined),
-                selectedIcon: Icon(Icons.home_rounded),
-                label: 'Home',
-              ),
-              NavigationDestination(
-                icon: Icon(Icons.restaurant_outlined),
-                label: 'Meals',
-              ),
-              NavigationDestination(
-                icon: Icon(Icons.directions_walk_rounded),
-                label: 'Walking',
-              ),
-              NavigationDestination(
-                icon: Icon(Icons.chat_bubble_outline_rounded),
-                label: 'AI Coach',
-              ),
-              NavigationDestination(
-                icon: Icon(Icons.person_outline_rounded),
-                label: 'Profile',
-              ),
-            ],
-          ),
-        ),
-      ),
-    ),
-  );
 }

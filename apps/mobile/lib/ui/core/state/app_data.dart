@@ -42,6 +42,22 @@ final mealsProvider = FutureProvider.family<List<Meal>, DateTime>(
   (ref, day) => ref.watch(mealRepositoryProvider).mealsFor(day),
 );
 
+/// The latest different meals, for logging one again.
+final recentMealsProvider = FutureProvider<List<Meal>>((ref) async {
+  // Every saved meal invalidates the history.
+  ref.watch(mealHistoryProvider);
+  final seen = <String>{};
+  return [
+    for (final meal in await ref.watch(mealRepositoryProvider).recentMeals())
+      if (seen.add(
+        meal.portions
+            .map((item) => '${item.name}|${item.grams}|${item.kcalPer100g}')
+            .join('\n'),
+      ))
+        meal,
+  ];
+});
+
 final catalogProvider = FutureProvider<List<Food>>(
   (ref) => ref.watch(mealRepositoryProvider).foods(),
 );

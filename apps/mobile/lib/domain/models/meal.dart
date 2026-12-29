@@ -1,3 +1,6 @@
+import 'calendar.dart';
+import 'local_id.dart';
+
 class Portion {
   const Portion(this.name, this.grams, this.kcalPer100g);
 
@@ -32,6 +35,15 @@ class Meal {
   final List<Portion> portions;
 
   double get kcal => portions.fold(0, (sum, item) => sum + item.kcal);
+
+  double get grams => portions.fold(0, (sum, item) => sum + item.grams);
+
+  /// The time of day the meal was logged, or null if it was added on another
+  /// day, when that time says nothing about the meal.
+  DateTime? get loggedAt {
+    final time = localIdTime(id);
+    return time != null && dayOnly(time) == dayOnly(day) ? time : null;
+  }
 }
 
 class Food {

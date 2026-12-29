@@ -76,7 +76,7 @@ class _LevelUpDialog extends StatelessWidget {
             Text(
               'New medal: ${kind.title}',
               textAlign: TextAlign.center,
-              style: const TextStyle(color: plum),
+              style: const TextStyle(color: slate),
             ),
           ],
         ],

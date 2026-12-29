@@ -1,11 +1,24 @@
 import '../models/profile.dart';
 
-const profileActivityLevels = [
-  'Inactive',
-  'Lightly active',
-  'Moderately active',
-  'Very active',
-];
+/// Activity levels and what a typical day at each one looks like.
+///
+/// Shortened from the adult examples Health Canada publishes with the energy
+/// equations below. Many other calculators use the same names for less
+/// activity, so the examples matter:
+/// https://www.canada.ca/en/health-canada/services/food-nutrition/healthy-eating/dietary-reference-intakes/tables/equations-estimate-energy-requirement.html
+const profileActivityLevels = {
+  'Inactive':
+      'Everyday activity only, such as housework and 30 minutes of walking '
+      'a day.',
+  'Lightly active':
+      'Everyday activity plus 60 to 80 minutes of brisk walking a day.',
+  'Moderately active':
+      'Everyday activity plus about 2 hours of exercise a day, such as brisk '
+      'walking, cycling and doubles tennis.',
+  'Very active':
+      'Everyday activity plus about 2 hours of harder exercise a day, such as '
+      'cycling, jogging and doubles tennis.',
+};
 
 // Adult 2023 DRI Estimated Energy Requirement equations, Table 5-16:
 // https://www.ncbi.nlm.nih.gov/books/n/nap26818/pdf/#page=117

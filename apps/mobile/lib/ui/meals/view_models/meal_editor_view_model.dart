@@ -143,6 +143,18 @@ class MealEditorViewModel extends Notifier<MealEditorState> {
 
   void setType(String type) => state = state.copyWith(type: type);
 
+  /// Starts from the foods of a meal logged before.
+  void copyMeal(Meal meal) => state = state.copyWith(
+    foods: [
+      for (final portion in meal.portions.take(maxFoodsPerMeal))
+        FoodDraft(
+          name: portion.name,
+          grams: formatMeasurement(portion.grams),
+          density: formatMeasurement(portion.kcalPer100g),
+        ),
+    ],
+  );
+
   void addFood() {
     if (state.canAddFood) {
       state = state.copyWith(foods: [...state.foods, FoodDraft()]);

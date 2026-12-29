@@ -3,31 +3,32 @@ import 'package:flutter/services.dart';
 
 import '../theme/theme.dart';
 
+/// A rounded tile. It is gray on the white sheet and white on a gray page.
 class SurfaceCard extends StatelessWidget {
   const SurfaceCard({
     required this.child,
-    this.padding = const EdgeInsets.all(18),
+    this.padding = const EdgeInsets.all(20),
+    this.color = fog,
+    this.radius = 26,
+    this.onTap,
     super.key,
   });
 
   final Widget child;
   final EdgeInsetsGeometry padding;
+  final Color color;
+  final double radius;
+  final VoidCallback? onTap;
 
   @override
-  Widget build(BuildContext context) => DecoratedBox(
-    decoration: BoxDecoration(
-      color: Colors.white,
-      borderRadius: BorderRadius.circular(24),
-      border: Border.all(color: line),
-      boxShadow: const [
-        BoxShadow(
-          color: Color(0x0A35215B),
-          blurRadius: 22,
-          offset: Offset(0, 8),
-        ),
-      ],
+  Widget build(BuildContext context) => Material(
+    color: color,
+    borderRadius: BorderRadius.circular(radius),
+    clipBehavior: Clip.antiAlias,
+    child: InkWell(
+      onTap: onTap,
+      child: Padding(padding: padding, child: child),
     ),
-    child: Padding(padding: padding, child: child),
   );
 }
 
@@ -38,11 +39,12 @@ class WellnessHero extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => DecoratedBox(
-    decoration: const BoxDecoration(gradient: wellnessGradient),
+    decoration: const BoxDecoration(gradient: skyGradient),
     child: child,
   );
 }
 
+/// The white sheet that rises over the sky.
 class WellnessPanel extends StatelessWidget {
   const WellnessPanel({required this.child, super.key});
 
@@ -50,37 +52,26 @@ class WellnessPanel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => ColoredBox(
-    color: wellnessBlue,
+    color: skyMid,
     child: ClipRRect(
-      borderRadius: const BorderRadius.vertical(top: Radius.circular(30)),
-      child: ColoredBox(color: canvas, child: child),
+      borderRadius: const BorderRadius.vertical(top: Radius.circular(40)),
+      child: ColoredBox(color: Colors.white, child: child),
     ),
   );
 }
 
 class WellnessHeading extends StatelessWidget {
-  const WellnessHeading(
-    this.title, {
-    this.caption,
-    required this.icon,
-    this.iconColor = heroSecondary,
-    super.key,
-  });
+  const WellnessHeading(this.title, {this.caption, this.trailing, super.key});
 
   final String title;
   final String? caption;
-  final IconData icon;
-  final Color iconColor;
+  final Widget? trailing;
 
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.fromLTRB(18, 20, 18, 22),
+    padding: const EdgeInsets.fromLTRB(20, 16, 14, 24),
     child: Row(
       children: [
-        ExcludeSemantics(
-          child: TraitIcon(icon, background: heroGlass, foreground: iconColor),
-        ),
-        const SizedBox(width: 12),
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -93,11 +84,15 @@ class WellnessHeading extends StatelessWidget {
               ),
               if (caption != null) ...[
                 const SizedBox(height: 4),
-                Text(caption!, style: const TextStyle(color: heroSecondary)),
+                Text(
+                  caption!,
+                  style: const TextStyle(color: skyText, fontSize: 16),
+                ),
               ],
             ],
           ),
         ),
+        ?trailing,
       ],
     ),
   );
@@ -121,7 +116,12 @@ class WellnessScrollPage extends StatelessWidget {
         WellnessHero(child: heading),
         WellnessPanel(
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(18, 18, 18, 24),
+            padding: EdgeInsets.fromLTRB(
+              20,
+              26,
+              20,
+              24 + MediaQuery.paddingOf(context).bottom,
+            ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: children,
@@ -154,14 +154,81 @@ class WellnessIconButton extends StatelessWidget {
     tooltip: tooltip,
     style: IconButton.styleFrom(
       minimumSize: const Size.square(48),
-      foregroundColor: emphasized ? wellnessIndigo : Colors.white,
-      backgroundColor: emphasized ? heroSecondary : heroGlass,
-      disabledForegroundColor: const Color(0x8AD9CAFF),
-      disabledBackgroundColor: heroGlass,
+      foregroundColor: emphasized ? ink : Colors.white,
+      backgroundColor: emphasized ? Colors.white : skyGlass,
+      disabledForegroundColor: const Color(0x8AFFFFFF),
+      disabledBackgroundColor: skyGlass,
     ),
   );
 }
 
+/// The translucent hexagon in the corner of a sky heading.
+class HexButton extends StatelessWidget {
+  const HexButton({
+    required this.icon,
+    required this.tooltip,
+    required this.onPressed,
+    super.key,
+  });
+
+  final IconData icon;
+  final String tooltip;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) => IconButton(
+    onPressed: onPressed,
+    tooltip: tooltip,
+    padding: EdgeInsets.zero,
+    constraints: const BoxConstraints.tightFor(width: 48, height: 48),
+    icon: CustomPaint(
+      painter: const _HexPainter(),
+      child: SizedBox(
+        width: 34,
+        height: 38,
+        child: Icon(icon, size: 18, color: Colors.white),
+      ),
+    ),
+  );
+}
+
+class _HexPainter extends CustomPainter {
+  const _HexPainter();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    const inset = 4.0;
+    final box = (Offset.zero & size).deflate(inset);
+    final quarter = box.height / 4;
+    final path = Path()
+      ..addPolygon([
+        box.topCenter,
+        box.topRight + Offset(0, quarter),
+        box.bottomRight - Offset(0, quarter),
+        box.bottomCenter,
+        box.bottomLeft - Offset(0, quarter),
+        box.topLeft + Offset(0, quarter),
+      ], true);
+    // A round-jointed stroke in a flattened layer rounds the corners.
+    canvas
+      ..saveLayer(Offset.zero & size, Paint()..color = const Color(0x85FFFFFF))
+      ..drawPath(path, Paint()..color = Colors.white)
+      ..drawPath(
+        path,
+        Paint()
+          ..color = Colors.white
+          ..style = PaintingStyle.stroke
+          ..strokeJoin = StrokeJoin.round
+          ..strokeWidth = inset * 2,
+      )
+      ..restore();
+  }
+
+  @override
+  bool shouldRepaint(_HexPainter old) => false;
+}
+
+/// Keeps content out of the status bar, which continues the sky.
 class WellnessSafeArea extends StatelessWidget {
   const WellnessSafeArea({
     required this.child,
@@ -174,25 +241,30 @@ class WellnessSafeArea extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => AnnotatedRegion<SystemUiOverlayStyle>(
-    value: wellnessOverlayStyle,
+    value: lightStatusBar,
     child: ColoredBox(
-      color: wellnessIndigo,
+      color: skyTop,
       child: SafeArea(
-        bottom: protectBottom,
+        bottom: false,
         child: ColoredBox(
-          color: canvas,
-          child: ContentRail(child: child),
+          color: Colors.white,
+          child: SafeArea(
+            top: false,
+            bottom: protectBottom,
+            child: ContentRail(child: child),
+          ),
         ),
       ),
     ),
   );
 }
 
+/// A round icon badge.
 class TraitIcon extends StatelessWidget {
   const TraitIcon(
     this.icon, {
-    this.background = softLilac,
-    this.foreground = lilac,
+    this.background = Colors.white,
+    this.foreground = accent,
     super.key,
   });
 
@@ -202,13 +274,10 @@ class TraitIcon extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-    width: 44,
-    height: 44,
-    decoration: BoxDecoration(
-      color: background,
-      borderRadius: BorderRadius.circular(16),
-    ),
-    child: Icon(icon, color: foreground, size: 22),
+    width: 42,
+    height: 42,
+    decoration: BoxDecoration(color: background, shape: BoxShape.circle),
+    child: Icon(icon, color: foreground, size: 21),
   );
 }
 

@@ -26,14 +26,14 @@ class XpBar extends StatelessWidget {
             value: progress.levelFraction,
             minHeight: 8,
             borderRadius: BorderRadius.circular(8),
-            color: onHero ? const Color(0xFFB8F3D4) : lilac,
-            backgroundColor: onHero ? heroGlass : softLilac,
+            color: onHero ? const Color(0xFF80FDD8) : accent,
+            backgroundColor: onHero ? skyGlass : aqua,
           ),
         ),
         const SizedBox(height: 5),
         Text(
           label,
-          style: TextStyle(color: onHero ? heroSecondary : plum, fontSize: 12),
+          style: TextStyle(color: onHero ? skyText : slate, fontSize: 12),
         ),
       ],
     );

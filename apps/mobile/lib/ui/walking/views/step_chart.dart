@@ -62,7 +62,7 @@ class StepChart extends StatelessWidget {
             const Expanded(
               child: Text(
                 'Gold top: daily goal reached',
-                style: TextStyle(color: plum, fontSize: 12),
+                style: TextStyle(color: slate, fontSize: 12),
               ),
             ),
           ],
@@ -71,7 +71,7 @@ class StepChart extends StatelessWidget {
     );
   }
 
-  static const _gold = Color(0xFFF2B53C);
+  static const _gold = Color(0xFFFFCB45);
 
   Widget _column(
     BuildContext context,
@@ -111,8 +111,8 @@ class StepChart extends StatelessWidget {
                     height: _tallestBar * fraction,
                     width: math.min(22, constraints.maxWidth * .5),
                     color: reached
-                        ? const Color(0xFF55B08A)
-                        : const Color(0xFF8F68D6),
+                        ? const Color(0xFF0FB880)
+                        : const Color(0xFF4A9FE8),
                     cap: reached ? _gold : null,
                   ),
                 ),
@@ -122,7 +122,7 @@ class StepChart extends StatelessWidget {
           const SizedBox(height: 4),
           Text(
             locales.narrowWeekdays[day.weekday % 7],
-            style: const TextStyle(color: plum),
+            style: const TextStyle(color: slate),
           ),
         ],
       ),
